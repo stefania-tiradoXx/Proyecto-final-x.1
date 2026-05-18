@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ manga.name }}</title>
+</head>
+<body>
+
+    <!-- # Enlace para regresar a la lista principal -->
+    <a href="{% url 'manga-list' %}">⬅️ Volver al Catálogo</a>
+    <hr>
+
+    <div class="manga-container" style="display: flex; gap: 40px;">
+        
+        <!-- Columna de la Portada y Controles del CRUD -->
+        <div class="manga-sidebar">
+            {% if manga.cover_image %}
+                <img src="{{ manga.cover_image.url }}" alt="{{ manga.name }}" style="width: 300px; height: auto;">
+            {% endif %}
+            
+            <div class="actions" style="margin-top: 20px;">
+                <!-- # Botón para ir al formulario de edición (U - Update) pasando el ID -->
+                <a href="{% url 'manga-update' manga.id %}" style="padding: 10px; background: orange; color: white; text-decoration: none; display: inline-block; margin-right: 10px;">✏️ Editar</a>
+                
+                <!-- # Botón para ir a la confirmación de borrado (D - Delete) pasando el ID -->
+                <a href="{% url 'manga-delete' manga.id %}" style="padding: 10px; background: red; color: white; text-decoration: none; display: inline-block;">🗑️ Eliminar</a>
+            </div>
+        </div>
+
+        <!-- Columna de Información del Manga -->
+        <div class="manga-content">
+            <h1>{{ manga.name }}</h1>
+            <p><strong>Clasificación de edad:</strong> +{{ manga.age_rating }} años</p>
+            <p><strong>Sinopsis:</strong></p>
+            <p>{{ manga.synopsis }}</p>
+
+            <!-- # Relación Muchos a Muchos: Listar los géneros/categorías asociadas -->
+            <h3>🏷️ Géneros:</h3>
+            <p>
+                {% for category in manga.categories.all %}
+                    <span style="background: #e0e0e0; padding: 5px 10px; border-radius: 15px; margin-right: 5px;">{{ category.name }}</span>
+                {% empty %}
+                    <span>Sin categorías asignadas.</span>
+                {% endfor %}
+            </p>
+
+            <hr>
+
+            <!-- # Relación Uno a Muchos: Listar los capítulos vinculados a este manga -->
+            <h3>📖 Capítulos Disponibles:</h3>
+            <ul>
+                {% for chapter in manga.chapters.all %}
+                    <li>
+                        <strong>Capítulo {{ chapter.number }}:</strong> {{ chapter.title }} 
+                        <span style="color: gray; font-size: 0.9em;">(Publicado el: {{ chapter.release_date|date:"d/m/Y" }})</span>
+                    </li>
+                {% empty %}
+                    <li>⚠️ No hay capítulos subidos para este manga todavía.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </div>
+
+</body>
+</html>

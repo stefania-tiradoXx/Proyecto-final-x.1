@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Catálogo de Mangas</title>
+</head>
+<body>
+
+    <h1>📚 Mi Catálogo de Mangas</h1>
+    
+    <!-- Botón para ir al formulario de creación (C - Create) -->
+    <a href="{% url 'manga-create' %}">➕ Agregar Nuevo Manga</a>
+    <hr>
+
+    <div class="manga-grid" style="display: flex; gap: 20px; flex-wrap: wrap;">
+        <!-- # El bucle for recorre la lista enviada por ListView -->
+        {% for manga in mangas %}
+            <div class="manga-card" style="border: 1px solid #ccc; padding: 15px; width: 200px;">
+                
+                <!-- # Condicional por si el manga no tiene imagen de portada cargada -->
+                {% if manga.cover_image %}
+                    <img src="{{ manga.cover_image.url }}" alt="{{ manga.name }}" style="max-width: 100%; height: auto;">
+                {% else %}
+                    <div style="background: #eee; height: 250px; display: flex; align-items: center; justify-content: center;">Sin Portada</div>
+                {% endif %}
+
+                <h3>{{ manga.name }}</h3>
+                <p>👁️ Vistas: {{ manga.views }}</p>
+                
+                <!-- # Enlace a la vista de detalle pasando el ID del manga actual -->
+                <a href="{% url 'manga-detail' manga.id %}">Ver detalles</a>
+            </div>
+        <!-- # Se ejecuta si la base de datos está completamente vacía -->
+        {% empty %}
+            <p>No hay mangas disponibles en este momento. ¡Sé el primero en subir uno!</p>
+        {% endfor %}
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+<h1>{% if object %} Editar Manga: {{ object.name }} {% else %} Agregar Nuevo Manga {% endif %}</h1>
+
+<!-- enctype es obligatorio para poder procesar la subida de la imagen de portada -->
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %} <!-- Medida de seguridad obligatoria de Django contra ataques maliciosos -->
+    {{ form.as_p }} <!-- Renderiza automáticamente los campos del formulario dentro de etiquetas de párrafo <p> -->
+    <button type="submit">Guardar Cambios</button>
+</form>
+
+<a href="{% url 'manga-list' %}">Cancelar</a>    
+</body>
+</html>
