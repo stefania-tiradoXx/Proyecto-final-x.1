@@ -45,3 +45,35 @@ class MangaDeleteView(DeleteView):
     model = Manga  # Identifica qué manga eliminar mediante el ID/PK de la URL
     template_name = 'mangas/manga_confirm_delete.html'  # HTML que pregunta "¿Estás seguro de que deseas borrar este manga?"
     success_url = reverse_lazy('manga-list')  # Redirecciona al catálogo tras confirmar la eliminación
+
+
+
+    # ==========================================
+# AUTH - REGISTRO DE USUARIOS
+# ==========================================
+def registro_view(request):
+    if request.method == 'POST':
+        form = RegistroForm(request.POST)
+        if form.is_valid():
+            # commit=False guarda el objeto en memoria pero aún no en la base de datos
+            user = form.save(commit=False)
+            
+            # Obtenemos la contraseña limpia y la encriptamos de forma segura
+            password = form.cleaned_data.get('password')
+            user.set_password(password)
+            
+            # Ahora sí guardamos en la base de datos
+            user.save()
+            
+            # Iniciamos sesión automáticamente
+            login(request, user)
+            
+            # Redirigimos al login, tal como solicitaste 
+            # (Nota de desarrollador: usualmente tras un auto-login se redirige a 'manga-list', 
+            # pero he respetado tu instrucción estricta de redirigir al login).
+            return redirect('login') 
+    else:
+        # Si la petición es GET, enviamos un formulario vacío
+        form = RegistroForm()
+        
+    return render(request, 'auth/registro.html', {'form': form})
